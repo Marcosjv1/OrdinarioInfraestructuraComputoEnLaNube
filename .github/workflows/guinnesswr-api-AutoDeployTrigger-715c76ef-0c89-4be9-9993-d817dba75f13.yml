@@ -1,49 +1,37 @@
-name: Trigger auto deployment for guinnesswr-api
+name: Despliegue automático a Azure Container Apps
 
-# When this action will be executed
 on:
-  # Automatically trigger it when detected changes in repo
   push:
-    branches: 
-      [ main ]
-    paths:
-    - '**'
-    - '.github/workflows/guinnesswr-api-AutoDeployTrigger-715c76ef-0c89-4be9-9993-d817dba75f13.yml'
-
-  # Allow manual trigger 
-  workflow_dispatch:      
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
-  build-and-deploy:
+  construir-y-desplegar:
     runs-on: ubuntu-latest
-    permissions: 
-      id-token: write #This is required for requesting the OIDC JWT Token
-      contents: read #Required when GH token is used to authenticate with private repo
+    permissions:
+      id-token: write
+      contents: read
 
     steps:
-      - name: Checkout to the branch
-        uses: actions/checkout@v2
+      - name: Descargar el código
+        uses: actions/checkout@v4
 
-      - name: Azure Login
+      - name: Iniciar sesión en Azure
         uses: azure/login@v2
         with:
           client-id: ${{ secrets.GUINNESSWRAPI_AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.GUINNESSWRAPI_AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.GUINNESSWRAPI_AZURE_SUBSCRIPTION_ID }}
 
-      - name: Build and push container image to registry
+      - name: Construir la imagen y actualizar la Container App
         uses: azure/container-apps-deploy-action@v2
         with:
-          appSourcePath: ${{ github.workspace }}/Dockerfile.
-          _dockerfilePathKey_: _dockerfilePath_
-          _targetLabelKey_: _targetLabel_
+          appSourcePath: ${{ github.workspace }}
+          dockerfilePath: Dockerfile
           registryUrl: marcosordinario2026.azurecr.io
           registryUsername: ${{ secrets.GUINNESSWRAPI_REGISTRY_USERNAME }}
           registryPassword: ${{ secrets.GUINNESSWRAPI_REGISTRY_PASSWORD }}
           containerAppName: guinnesswr-api
           resourceGroup: rg-ordinario-nube
           imageToBuild: marcosordinario2026.azurecr.io/guinnesswr-api:${{ github.sha }}
-          _buildArgumentsKey_: |
-            _buildArgumentsValues_
-
-
